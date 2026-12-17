@@ -1,33 +1,29 @@
-# @gerardofloresdev/dom-storage
+# Storagera
+
+`@gerardofloresdev/storagera`
 
 [English](#english) · [Español](#español)
 
-[Compatibility / Compatibilidad](./docs/compatibility.md) · [Publishing / Publicación](./docs/publishing.md)
-
 ## English
 
-Web Storage helpers for JavaScript and TypeScript, with optional React, Vue and Angular adapters. The original Node.js CommonJS API remains available.
+Web Storage utilities for JavaScript and TypeScript. Use browser `localStorage` and `sessionStorage` with subscriptions, create an in-memory store for tests, or save data to a file in Node.js. React, Vue and Angular adapters are available as separate imports.
+
+### Install
 
 ```sh
-pnpm add @gerardofloresdev/dom-storage
+npm install @gerardofloresdev/storagera
 ```
 
-### Migrating from the original package
-
-This fork is published under a separate scope when released. To keep existing `dom-storage` imports, install an alias.
+For projects importing the previous scoped package, an npm alias can preserve the import path after you review the API changes:
 
 ```sh
-pnpm add dom-storage@npm:@gerardofloresdev/dom-storage
+npm install @gerardofloresdev/dom-storage@npm:@gerardofloresdev/storagera
 ```
-
-El alias conserva los imports anteriores. La licencia y atribución del proyecto original se mantienen.
 
 ### Browser
 
-Use the observable wrapper when components need to react to changes. Run this on the client.
-
 ```js
-import { getBrowserStorage, createStorageStore } from '@gerardofloresdev/dom-storage/browser';
+import { getBrowserStorage, createStorageStore } from '@gerardofloresdev/storagera/browser';
 
 const storage = getBrowserStorage('localStorage'); // or 'sessionStorage'
 const theme = createStorageStore(storage, 'theme');
@@ -37,59 +33,139 @@ theme.set('dark');
 unsubscribe();
 ```
 
-For the actual browser object, including native events and property access, import `getNativeBrowserStorage` from `dom-storage/native`.
+Call `getBrowserStorage` on the client. Imports are safe during server-side rendering. Use `getNativeBrowserStorage` from `/native` for the actual browser `Storage` object. Direct writes to that object in the same page do not notify subscribers. Use the store to write and notify subscribers.
+
+### React, Vue and Angular
+
+Create a store on the client and pass it to the component. The examples below use this store:
+
+```js
+import { getBrowserStorage, createStorageStore } from '@gerardofloresdev/storagera/browser';
+
+const store = createStorageStore(getBrowserStorage('localStorage'), 'theme');
+```
+
+In React:
+
+```jsx
+import { useStorageValue } from '@gerardofloresdev/storagera/react';
+
+function ThemeButton({ store }) {
+  const [theme, setTheme] = useStorageValue(store);
+  return <button onClick={() => setTheme('dark')}>{theme ?? 'default'}</button>;
+}
+```
+
+In Vue, call the composable inside `setup()`:
+
+```js
+import { useStorageValue } from '@gerardofloresdev/storagera/vue';
+
+const { value, set, remove, dispose } = useStorageValue(store);
+```
+
+In Angular, call the adapter in an injection context:
+
+```ts
+import { injectStorageSignal } from '@gerardofloresdev/storagera/angular';
+
+const theme = injectStorageSignal(store);
+console.log(theme.value());
+```
+
+React unsubscribes on unmount. Vue and Angular clean up with their owning scope. Use `dispose()` when managing a subscription manually.
 
 ### Node.js
 
-The original constructor is still available.
+The CommonJS constructor supports file-backed storage:
 
 ```js
-const Storage = require('@gerardofloresdev/dom-storage');
-const storage = new Storage('./db.json', { strict: true });
+const Storage = require('@gerardofloresdev/storagera');
 
-storage.setItem('theme', 'dark');
-console.log(storage.getItem('theme'));
+async function save() {
+  const storage = new Storage('./db.json', { strict: true });
+  storage.setItem('theme', 'dark');
+  await Storage.flushStorage(storage);
+  console.log(storage.getItem('theme'));
+}
+
+save().catch(console.error);
 ```
 
-Wait for writes with `await storage.flush()`. It reports filesystem errors. File replacement is atomic on supported filesystems. Multiple processes writing the same file are not coordinated. Without `strict: true`, the legacy API also accepts JSON values.
+`Storage.flushStorage(storage)` waits for pending writes and reports errors. File replacement uses a temporary file and rename. Separate processes writing the same file are not coordinated. Without `strict: true`, the legacy API also accepts JSON values.
 
-### Tests and integrations
+### Imports
 
-- `createMemoryStorage()` from `dom-storage/browser` provides an observable, isolated store.
-- `createMemoryWebStorage()` from `dom-storage/web-storage` adds named property access for in-memory tests.
-- React, Vue and Angular adapters are optional. See [framework examples](#frameworks--frameworks).
-- To encrypt values, see [secured-storage integration](#secured-storage).
+| Subpath | Exports |
+| --- | --- |
+| `/browser` | `getBrowserStorage`, `createObservableStorage`, `createMemoryStorage`, `createStorageStore` |
+| `/native` | `getNativeBrowserStorage` |
+| `/store` | `createStorageStore` |
+| `/web-storage` | `createMemoryWebStorage` |
+| `/react`, `/vue` | `useStorageValue` |
+| `/angular` | `injectStorageSignal`, `createStorageSignal` |
 
-### Storage behavior
+Subpaths are relative to `@gerardofloresdev/storagera`. For tests that need Web Storage methods and named properties:
 
-Browser storage stores strings and may throw when access is blocked or quota is exceeded. Wrapper writes notify same-page subscribers. Native `storage` events notify other documents sharing the area. Direct native writes in the same page bypass wrapper notifications.
+```js
+import { createMemoryWebStorage } from '@gerardofloresdev/storagera/web-storage';
 
-`sessionStorage` is scoped to a tab. `clear()` clears the entire selected area. Memory storage does not persist or reproduce browser quotas, origin isolation or cross-tab events. The library does not encrypt data or provide atomic cross-tab updates.
+const storage = createMemoryWebStorage();
+storage.setItem('theme', 'dark');
+console.log(storage.theme);
+```
 
-Imports are SSR-safe. Obtain browser storage on the client and keep server request state isolated.
+Browser storage can be blocked or full. Memory storage has no persistence, browser quotas or cross-tab events. These implementations do not encrypt data. See the [compatibility guide](./docs/compatibility.md) for migration and error handling.
+
+### Storage interface
+
+Storage instances expose `getItem`, `setItem`, `removeItem`, `key`, `clear` and `length`. Subscriptions live in `createStorageStore` or `subscribeStorage` from `/browser`. In Node.js, use `Storage.flushStorage(storage)` instead of the former instance method `storage.flush()`.
+
+### Encrypted storage with secured-storage
+
+[secured-storage](https://www.npmjs.com/package/secured-storage) can use a synchronous Storagera instance through `secured-storage/storagera`. The adapter requires a secured-storage release that includes this subpath.
+
+```js
+import { createMemoryWebStorage } from '@gerardofloresdev/storagera/web-storage';
+import { createStorageraAdapter } from 'secured-storage/storagera';
+import { createSecureVault } from 'secured-storage/vault';
+
+const storage = createStorageraAdapter(createMemoryWebStorage());
+const vault = await createSecureVault({
+  namespace: 'test', driver: 'custom', storage, requireWebLocks: false
+});
+// For a new test vault, supply a passphrase from the user.
+await vault.initialize(passphrase);
+await vault.set('theme', 'dark');
+vault.dispose();
+```
+
+This example is in memory. Reuse the adapter for same-context notifications. For persistent browser data, prefer the built-in secured-storage drivers and keep Web Locks enabled.
+
+### Bundle size
+
+In the project's esbuild check, `/native` is about 194 B gzip and `/store` about 236 B gzip, measured separately. Application bundles depend on the bundler and imports. Run `pnpm run size:chunks` to measure the entries.
 
 ## Español
 
-Utilidades de Web Storage para JavaScript y TypeScript, con adaptadores opcionales para React, Vue y Angular. La API CommonJS original de Node.js sigue disponible.
+Utilidades de Web Storage para JavaScript y TypeScript. Permiten usar `localStorage` y `sessionStorage` con suscripciones, crear almacenamiento en memoria para pruebas o guardar datos en un archivo con Node.js. Hay adaptadores separados para React, Vue y Angular.
+
+### Instalación
 
 ```sh
-pnpm add @gerardofloresdev/dom-storage
+npm install @gerardofloresdev/storagera
 ```
 
-### Migración desde el paquete original
-
-Esta variante usa el scope `@gerardofloresdev`. Para conservar los imports anteriores cuando se publique, instala un alias.
+Si tu proyecto importa el paquete anterior, puedes conservar la ruta con un alias después de revisar los cambios de API:
 
 ```sh
-pnpm add dom-storage@npm:@gerardofloresdev/dom-storage
+npm install @gerardofloresdev/dom-storage@npm:@gerardofloresdev/storagera
 ```
 
 ### Navegador
 
-Usa el wrapper observable cuando los componentes necesiten reaccionar a cambios. Ejecútalo en el cliente.
-
 ```js
-import { getBrowserStorage, createStorageStore } from '@gerardofloresdev/dom-storage/browser';
+import { getBrowserStorage, createStorageStore } from '@gerardofloresdev/storagera/browser';
 
 const storage = getBrowserStorage('localStorage'); // o 'sessionStorage'
 const theme = createStorageStore(storage, 'theme');
@@ -99,155 +175,119 @@ theme.set('dark');
 unsubscribe();
 ```
 
-Para obtener el objeto real del navegador, con sus eventos y propiedades, importa `getNativeBrowserStorage` desde `dom-storage/native`.
+Llama a `getBrowserStorage` en el cliente. Los imports se pueden cargar durante el renderizado del servidor. Para obtener el objeto `Storage` nativo, usa `getNativeBrowserStorage` de `/native`. Las escrituras directas al objeto nativo no notifican a los suscriptores de la misma página. Escribe mediante el store para notificarlos.
 
-### Node.js
+### React, Vue y Angular
 
-El constructor original sigue disponible.
-
-```js
-const Storage = require('@gerardofloresdev/dom-storage');
-const storage = new Storage('./db.json', { strict: true });
-
-storage.setItem('theme', 'dark');
-console.log(storage.getItem('theme'));
-```
-
-Usa `await storage.flush()` para esperar las escrituras y recibir errores. El reemplazo es atómico en sistemas de archivos compatibles. No hay coordinación entre procesos. Sin `strict: true`, la API heredada también acepta valores JSON.
-
-### Pruebas e integraciones
-
-- `createMemoryStorage()` de `dom-storage/browser` crea un store observable y aislado.
-- `createMemoryWebStorage()` de `dom-storage/web-storage` permite acceder a propiedades en pruebas en memoria.
-- Los adaptadores de React, Vue y Angular son opcionales. Consulta los [ejemplos](#frameworks--frameworks).
-- Para cifrar valores, consulta la [integración con secured-storage](#secured-storage).
-
-### Comportamiento
-
-El almacenamiento del navegador guarda texto y puede lanzar errores por restricciones o falta de espacio. Las escrituras mediante el wrapper notifican a sus suscriptores en la misma página. Los eventos nativos `storage` notifican a otros documentos que comparten el área. Las escrituras nativas directas en la misma página no notifican al wrapper.
-
-`sessionStorage` está asociado a una pestaña. `clear()` borra toda el área seleccionada. La memoria no ofrece persistencia, cuotas del navegador, aislamiento por origen ni eventos entre pestañas. La biblioteca no cifra datos ni ofrece actualizaciones atómicas entre pestañas.
-
-Los imports son compatibles con SSR. Obtén el almacenamiento del navegador en el cliente y mantén aislado el estado de cada solicitud del servidor.
-
-## Frameworks / Frameworks
-
-Create a stable store on the client. / Crea un store estable en el cliente.
+Crea el store en el cliente y pásalo al componente. Los ejemplos usan este store:
 
 ```js
-import { getBrowserStorage } from '@gerardofloresdev/dom-storage/browser';
-import { createStorageStore } from '@gerardofloresdev/dom-storage/store';
+import { getBrowserStorage, createStorageStore } from '@gerardofloresdev/storagera/browser';
 
-const theme = createStorageStore(getBrowserStorage('localStorage'), 'theme');
+const store = createStorageStore(getBrowserStorage('localStorage'), 'theme');
 ```
 
-**React 18+**
+En React:
 
 ```jsx
-import { useStorageValue } from '@gerardofloresdev/dom-storage/react';
+import { useStorageValue } from '@gerardofloresdev/storagera/react';
 
-function Theme({ store }) {
-  const [value, set, remove] = useStorageValue(store);
-  return <button onClick={() => set('dark')}>{value ?? 'default'}</button>;
+function ThemeButton({ store }) {
+  const [theme, setTheme] = useStorageValue(store);
+  return <button onClick={() => setTheme('dark')}>{theme ?? 'default'}</button>;
 }
 ```
 
-**Vue 3.3+** · Inside `setup()` / Dentro de `setup()`
+En Vue, llama al composable dentro de `setup()`:
 
 ```js
-import { useStorageValue } from '@gerardofloresdev/dom-storage/vue';
+import { useStorageValue } from '@gerardofloresdev/storagera/vue';
 
-const { value, set, remove, dispose } = useStorageValue(theme);
+const { value, set, remove, dispose } = useStorageValue(store);
 ```
 
-**Angular 17+** · Inside an injection context / Dentro de un contexto de inyección
+En Angular, usa el adaptador dentro de un contexto de inyección:
 
 ```ts
-import { injectStorageSignal } from '@gerardofloresdev/dom-storage/angular';
+import { injectStorageSignal } from '@gerardofloresdev/storagera/angular';
 
-const themeSignal = injectStorageSignal(theme);
-// Read / Leer: themeSignal.value()
+const theme = injectStorageSignal(store);
+console.log(theme.value());
 ```
 
-React cleans up on unmount. Vue and Angular clean up with their owning scope. For manual lifecycle management, use `dispose()` on the returned state. / React limpia al desmontar. Vue y Angular limpian al destruir su contexto. Para gestionar el ciclo de vida manualmente, usa `dispose()`.
+React cancela la suscripción al desmontar el componente. Vue y Angular la cancelan al destruir su contexto. Usa `dispose()` si gestionas la suscripción manualmente.
 
-## TypeScript and CommonJS / TypeScript y CommonJS
+### Node.js
 
-Browser, React, Vue, native, store and Web Storage entries support ESM and CommonJS. Angular uses ESM. / Las entradas de navegador, React, Vue, native, store y Web Storage admiten ESM y CommonJS. Angular usa ESM.
-
-```ts
-import { createMemoryStorage, createStorageStore } from '@gerardofloresdev/dom-storage/browser';
-import type { StorageStore } from '@gerardofloresdev/dom-storage/browser';
-
-const theme: StorageStore = createStorageStore(createMemoryStorage(), 'theme');
-theme.set('dark');
-```
+El constructor CommonJS permite guardar datos en un archivo:
 
 ```js
-const { createMemoryWebStorage } = require('@gerardofloresdev/dom-storage/web-storage');
+const Storage = require('@gerardofloresdev/storagera');
+
+async function save() {
+  const storage = new Storage('./db.json', { strict: true });
+  storage.setItem('theme', 'dark');
+  await Storage.flushStorage(storage);
+  console.log(storage.getItem('theme'));
+}
+
+save().catch(console.error);
+```
+
+`Storage.flushStorage(storage)` espera las escrituras pendientes y comunica los errores. El archivo se reemplaza mediante un archivo temporal y un renombrado. Los procesos que escriben en el mismo archivo no se coordinan. Sin `strict: true`, la API anterior también acepta valores JSON.
+
+### Imports
+
+| Subruta | Exportaciones |
+| --- | --- |
+| `/browser` | `getBrowserStorage`, `createObservableStorage`, `createMemoryStorage`, `createStorageStore` |
+| `/native` | `getNativeBrowserStorage` |
+| `/store` | `createStorageStore` |
+| `/web-storage` | `createMemoryWebStorage` |
+| `/react`, `/vue` | `useStorageValue` |
+| `/angular` | `injectStorageSignal`, `createStorageSignal` |
+
+Las subrutas son relativas a `@gerardofloresdev/storagera`. Para pruebas que necesitan métodos y propiedades de Web Storage:
+
+```js
+import { createMemoryWebStorage } from '@gerardofloresdev/storagera/web-storage';
+
 const storage = createMemoryWebStorage();
 storage.setItem('theme', 'dark');
 console.log(storage.theme);
 ```
 
-## secured-storage
+El navegador puede bloquear el almacenamiento o quedarse sin espacio. La memoria no ofrece persistencia, cuotas del navegador ni eventos entre pestañas. Estas implementaciones no cifran los datos. Consulta la [guía de compatibilidad](./docs/compatibility.md) para migración y manejo de errores.
 
-Optional encrypted storage / Cifrado opcional
+### Interfaz Storage
 
-```js
-import { createMemoryWebStorage } from '@gerardofloresdev/dom-storage/web-storage';
-import { createDomStorageAdapter } from 'secured-storage/dom-storage';
-import { createSecureVault } from 'secured-storage/vault';
+Las instancias exponen `getItem`, `setItem`, `removeItem`, `key`, `clear` y `length`. Las suscripciones se gestionan con `createStorageStore` o `subscribeStorage` de `/browser`. En Node.js, usa `Storage.flushStorage(storage)` en lugar del antiguo método `storage.flush()`.
 
-// In-memory test; passphrase supplied by the user.
-// Prueba en memoria; el usuario proporciona la contraseña.
-const storage = createDomStorageAdapter(createMemoryWebStorage());
-const vault = await createSecureVault({
-  namespace: 'tests', driver: 'custom', storage, requireWebLocks: false
-});
-await vault.initialize(passphrase);
-await vault.set('theme', 'dark');
-vault.dispose();
-```
+### Cifrado con secured-storage
 
-The example has no persistence or cross-tab coordination. For persistent browser storage, use the built-in drivers of secured-storage. / El ejemplo no ofrece persistencia ni coordinación entre pestañas. Para persistencia en el navegador, usa los controladores de secured-storage.
+[secured-storage](https://www.npmjs.com/package/secured-storage) puede usar una instancia síncrona de Storagera mediante `secured-storage/storagera`. Se requiere una versión de secured-storage que incluya esa subruta.
 
-## Bundle size / Tamaño
+El ejemplo anterior usa memoria. Reutiliza el adaptador para recibir notificaciones dentro del mismo contexto. Para datos persistentes en el navegador, usa los controladores de secured-storage y mantén Web Locks habilitado.
 
-Measured with esbuild, ES2020, minification and separate compression. Framework runtimes are excluded. / Medido con esbuild, ES2020, minificación y compresión independiente. Se excluyen los frameworks.
+### Tamaño
 
-| Entry / Entrada | Minified | gzip | Brotli |
-| --- | ---: | ---: | ---: |
-| Native | 287 B | 192 B | 160 B |
-| Store | 330 B | 234 B | 199 B |
-| Memory | 1,584 B | 699 B | 598 B |
-| Web Storage emulation | 1,985 B | 775 B | 668 B |
-| Observable | 1,671 B | 723 B | 619 B |
-| Browser | 2,398 B | 968 B | 852 B |
-| Node.js legacy | 3,793 B | 1,614 B | 1,478 B |
-| React | 161 B | 145 B | 116 B |
-| Vue | 268 B | 209 B | 173 B |
-| Angular | 334 B | 238 B | 203 B |
+En la medición del proyecto con esbuild, `/native` y `/store` ocupan unos 194 B y 236 B con gzip, respectivamente, por separado. El tamaño final depende del empaquetador y de los imports. Puedes medirlos con `pnpm run size:chunks`.
 
-Adapter sizes exclude storage. Actual chunks depend on imports and bundler. / Los adaptadores excluyen el almacenamiento. Los chunks reales dependen de los imports y del empaquetador.
+---
 
 ## Development / Desarrollo
 
 ```sh
 pnpm install --frozen-lockfile
-pnpm run build
 pnpm test
-pnpm run check:js
 pnpm run test:types
-pnpm run size:chunks
+pnpm run check:js
+pnpm run test:integration
 pnpm exec playwright install chromium firefox webkit
 pnpm run test:browser
 pnpm run test:wpt
-pnpm run test:integration
 ```
 
-`pnpm test` checks size budgets. `pnpm run size` also reports deflate and Zstandard when supported by Node.js. / `pnpm test` verifica los límites de tamaño. `pnpm run size` también mide deflate y Zstandard cuando Node.js lo permite.
+[Web Storage standard](https://html.spec.whatwg.org/multipage/webstorage.html) · [License](./LICENSE)
 
-Web Storage reference / Referencia de Web Storage · [HTML Standard](https://html.spec.whatwg.org/multipage/webstorage.html)
-
-Based on [AJ ONeal’s original project](https://git.coolaj86.com/coolaj86/dom-storage.js). The original code is copyright AJ ONeal, dual-licensed MIT or Apache-2.0. / El código original pertenece a AJ ONeal bajo licencia MIT o Apache-2.0. See / Consulta [LICENSE](./LICENSE).
+The original implementation is copyright AJ ONeal, under MIT or Apache-2.0. / La implementación original pertenece a AJ ONeal bajo MIT o Apache-2.0. [Original project](https://git.coolaj86.com/coolaj86/dom-storage.js)

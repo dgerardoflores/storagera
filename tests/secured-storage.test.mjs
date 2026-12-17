@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { webcrypto } from 'node:crypto';
-import { createMemoryWebStorage } from '@gerardofloresdev/dom-storage/web-storage';
+import { createMemoryWebStorage } from '@gerardofloresdev/storagera/web-storage';
 import { createSecureStorage } from 'secured-storage/modern';
 import { createSecureVault } from 'secured-storage/vault';
 

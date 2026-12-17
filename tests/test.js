@@ -13,7 +13,7 @@ test('legacy JSON and strict modes', async () => {
     const storage = new Storage(path);
     storage.setItem('object', { value: 1 });
     assert.deepEqual(storage.getItem('object'), { value: 1 });
-    await storage.flush();
+    await Storage.flushStorage(storage);
     assert.deepEqual(new Storage(path).getItem('object'), { value: 1 });
     const strict = new Storage(null, { strict: true });
     strict.setItem('number', 42);

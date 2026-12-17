@@ -19,7 +19,7 @@ test('reserved keys cannot overwrite methods or change the prototype', async () 
     }
     assert.equal(Object.getPrototypeOf(storage), prototype);
     assert.equal(typeof storage.getItem, 'function');
-    await storage.flush();
+    await Storage.flushStorage(storage);
     const reopened = new Storage(path);
     assert.deepEqual(reopened.getItem('__proto__'), { key: '__proto__' });
     assert.equal(reopened.length, 6);
@@ -36,7 +36,7 @@ test('corrupt files are preserved and write failures are observable', async () =
     assert.equal(await readFile(path, 'utf8'), '{broken');
     const failing = new Storage(join(dir, 'missing', 'db.json'));
     failing.setItem('a', 'value');
-    await assert.rejects(failing.flush(), { code: 'ENOENT' });
+    await assert.rejects(Storage.flushStorage(failing), { code: 'ENOENT' });
   } finally { await rm(dir, { recursive: true, force: true }); }
 });
 
@@ -47,9 +47,9 @@ test('flush waits for the latest changes and persists clear', async () => {
     const storage = new Storage(path, { strict: true });
     storage.setItem('a', '1');
     storage.setItem('b', '2');
-    await storage.flush();
+    await Storage.flushStorage(storage);
     storage.clear();
-    await storage.flush();
+    await Storage.flushStorage(storage);
     assert.deepEqual(JSON.parse(await readFile(path, 'utf8')), {});
   } finally { await rm(dir, { recursive: true, force: true }); }
 });

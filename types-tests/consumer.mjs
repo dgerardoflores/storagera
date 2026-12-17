@@ -1,6 +1,6 @@
 // @ts-check
-import { createMemoryStorage, createStorageStore } from '@gerardofloresdev/dom-storage/browser';
-import { useStorageValue } from '@gerardofloresdev/dom-storage/react';
+import { createMemoryStorage, createStorageStore } from '@gerardofloresdev/storagera/browser';
+import { useStorageValue } from '@gerardofloresdev/storagera/react';
 const store = createStorageStore(createMemoryStorage(), 'theme');
 store.set('dark');
 // @ts-expect-error Storage values must be strings.

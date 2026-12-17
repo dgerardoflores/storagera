@@ -9,7 +9,7 @@ Se requiere Node.js 22.14 o superior. CI cubre 22.14, 22, 24 y 26. La entrada de
 ## Browser storage / Almacenamiento del navegador
 
 ~~~js
-import { getBrowserStorage, createStorageStore } from '@gerardofloresdev/dom-storage/browser';
+import { getBrowserStorage, createStorageStore } from '@gerardofloresdev/storagera/browser';
 
 try {
   const storage = getBrowserStorage('localStorage');
@@ -22,20 +22,20 @@ try {
 }
 ~~~
 
-Storage is accessed on the client. Native storage may be blocked or full. Use `getNativeBrowserStorage` from `/native` for the actual browser object. The observable wrapper only reports changes made through that wrapper on the same page.
+Storage is accessed on the client. Native storage may be blocked or full. Use `getNativeBrowserStorage` from `/native` for the actual browser object. Stores report writes made through the store on the same page. Use `createObservableStorage` and `subscribeStorage` to observe writes through a wrapper. Direct native writes on the same page do not emit events.
 
 Accede al almacenamiento en el cliente. Puede estar bloqueado o lleno. Usa `getNativeBrowserStorage` desde `/native` para obtener el objeto real. El wrapper observable solo notifica escrituras hechas mediante él en la misma página.
 
 ## Node files / Archivos en Node
 
 ~~~js
-const Storage = require('@gerardofloresdev/dom-storage');
+const Storage = require('@gerardofloresdev/storagera');
 
 async function save() {
   try {
     const storage = new Storage('./db.json', { strict: true });
     storage.setItem('theme', 'dark');
-    await storage.flush();
+    await Storage.flushStorage(storage);
   } catch (error) {
     console.error('Storage error / Error de almacenamiento:', error.message);
     process.exitCode = 1;
@@ -50,12 +50,12 @@ El JSON inválido provoca un error al abrir. Conserva una copia antes de reparar
 
 ## Migration / Migración
 
-To retain existing `dom-storage` imports, install the scoped fork as an alias.
+To retain imports from `@gerardofloresdev/dom-storage`, install Storagera as an alias.
 
-Para conservar los imports anteriores de `dom-storage`, instala el fork mediante un alias.
+Para conservar los imports de `@gerardofloresdev/dom-storage`, instala Storagera mediante un alias.
 
 ~~~sh
-pnpm add dom-storage@npm:@gerardofloresdev/dom-storage
+pnpm add @gerardofloresdev/dom-storage@npm:@gerardofloresdev/storagera
 ~~~
 
 The original upstream package is maintained separately. Test the legacy behavior before switching, especially non-string values and direct property access. For encryption, see the `secured-storage` example in the README. Neither storage wrapper encrypts data by itself.

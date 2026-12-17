@@ -3,13 +3,13 @@ import { measureCompression } from './compression.mjs';
 import { basename } from 'node:path';
 
 const entries = {
-  native: "export { getNativeBrowserStorage } from '@gerardofloresdev/dom-storage/native';",
-  store: "export { createStorageStore } from '@gerardofloresdev/dom-storage/store';",
-  memory: "export { createMemoryStorage } from '@gerardofloresdev/dom-storage/browser';",
-  observable: "export { getBrowserStorage } from '@gerardofloresdev/dom-storage/browser';",
-  react: "export { useStorageValue } from '@gerardofloresdev/dom-storage/react';",
-  vue: "export { useStorageValue } from '@gerardofloresdev/dom-storage/vue';",
-  angular: "export { injectStorageSignal } from '@gerardofloresdev/dom-storage/angular';"
+  native: "export { getNativeBrowserStorage } from '@gerardofloresdev/storagera/native';",
+  store: "export { createStorageStore } from '@gerardofloresdev/storagera/store';",
+  memory: "export { createMemoryStorage } from '@gerardofloresdev/storagera/browser';",
+  observable: "export { getBrowserStorage } from '@gerardofloresdev/storagera/browser';",
+  react: "export { useStorageValue } from '@gerardofloresdev/storagera/react';",
+  vue: "export { useStorageValue } from '@gerardofloresdev/storagera/vue';",
+  angular: "export { injectStorageSignal } from '@gerardofloresdev/storagera/angular';"
 };
 
 const result = await build({

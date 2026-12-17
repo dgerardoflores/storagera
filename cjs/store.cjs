@@ -20,16 +20,26 @@ __export(stdin_exports, {
   createStorageStore: () => createStorageStore
 });
 module.exports = __toCommonJS(stdin_exports);
+var import_changes = require("./changes.cjs");
 function createStorageStore(storage, key) {
-  if (!storage || typeof storage.subscribe !== "function") throw new TypeError("Observable storage is required.");
+  if (!storage || typeof storage.getItem !== "function" || typeof storage.setItem !== "function" || typeof storage.removeItem !== "function") throw new TypeError("A Storage-compatible object is required.");
+  const wrapped = (0, import_changes.isStorageWrapper)(storage);
   key = String(key);
   return {
     getSnapshot: () => storage.getItem(key),
     getServerSnapshot: () => null,
-    subscribe: (listener) => storage.subscribe((event) => {
+    subscribe: (listener) => (0, import_changes.subscribeStorage)(storage, (event) => {
       if (event.key === null || event.key === key) listener();
     }),
-    set: (value) => storage.setItem(key, value),
-    remove: () => storage.removeItem(key)
+    set: (value) => {
+      const previous = storage.getItem(key);
+      storage.setItem(key, value);
+      if (!wrapped && previous !== String(value)) (0, import_changes.notifyStorage)(storage, key);
+    },
+    remove: () => {
+      const previous = storage.getItem(key);
+      storage.removeItem(key);
+      if (!wrapped && previous !== null) (0, import_changes.notifyStorage)(storage, key);
+    }
   };
 }

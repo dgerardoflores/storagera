@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 import BrowserStorage, {
-  createMemoryStorage, createObservableStorage, createStorageStore, getBrowserStorage
+  createMemoryStorage, createObservableStorage, subscribeStorage, createStorageStore, getBrowserStorage
 } from '../browser.mjs';
 
 test('legacy CommonJS constructor remains available', () => {
@@ -50,7 +50,7 @@ test('forwards storage events from the matching area only', () => {
   const observable = createObservableStorage(area, target);
   assert.equal(createObservableStorage(area, target), observable);
   const changes = [];
-  const unsubscribe = observable.subscribe(event => changes.push(event.key));
+  const unsubscribe = subscribeStorage(observable, event => changes.push(event.key));
   function dispatch(storageArea, key) {
     const event = new Event('storage');
     Object.assign(event, { storageArea, key });
@@ -69,7 +69,7 @@ test('failed writes do not notify subscribers', () => {
     setItem() { throw new Error('quota'); }, removeItem() {}, clear() {} };
   const storage = createObservableStorage(area, null);
   let calls = 0;
-  storage.subscribe(() => calls++);
+  subscribeStorage(storage, () => calls++);
   assert.throws(() => storage.setItem('a', 'b'), /quota/);
   assert.equal(calls, 0);
 });

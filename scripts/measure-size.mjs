@@ -2,30 +2,30 @@ import { build } from 'esbuild';
 import { measureCompression } from './compression.mjs';
 
 const scenarios = {
-  'native/subpath': "export { getNativeBrowserStorage } from '@gerardofloresdev/dom-storage/native';",
-  'native/browser': "export { getNativeBrowserStorage } from '@gerardofloresdev/dom-storage/browser';",
-  'store/subpath': "export { createStorageStore } from '@gerardofloresdev/dom-storage/store';",
-  'store/browser': "export { createStorageStore } from '@gerardofloresdev/dom-storage/browser';",
-  webStorage: "export { createMemoryWebStorage } from '@gerardofloresdev/dom-storage/web-storage';",
-  memory: "export { createMemoryStorage } from '@gerardofloresdev/dom-storage/browser';",
-  observable: "export { getBrowserStorage, createObservableStorage } from '@gerardofloresdev/dom-storage/browser';",
-  browser: "export * from '@gerardofloresdev/dom-storage/browser'; export { default } from '@gerardofloresdev/dom-storage/browser';",
-  react: "export { useStorageValue } from '@gerardofloresdev/dom-storage/react';",
-  vue: "export { useStorageValue } from '@gerardofloresdev/dom-storage/vue';",
-  angular: "export { createStorageSignal, injectStorageSignal } from '@gerardofloresdev/dom-storage/angular';",
-  legacy: "export { default } from '@gerardofloresdev/dom-storage';"
+  'native/subpath': "export { getNativeBrowserStorage } from '@gerardofloresdev/storagera/native';",
+  'native/browser': "export { getNativeBrowserStorage } from '@gerardofloresdev/storagera/browser';",
+  'store/subpath': "export { createStorageStore } from '@gerardofloresdev/storagera/store';",
+  'store/browser': "export { createStorageStore } from '@gerardofloresdev/storagera/browser';",
+  webStorage: "export { createMemoryWebStorage } from '@gerardofloresdev/storagera/web-storage';",
+  memory: "export { createMemoryStorage } from '@gerardofloresdev/storagera/browser';",
+  observable: "export { getBrowserStorage, createObservableStorage } from '@gerardofloresdev/storagera/browser';",
+  browser: "export * from '@gerardofloresdev/storagera/browser'; export { default } from '@gerardofloresdev/storagera/browser';",
+  react: "export { useStorageValue } from '@gerardofloresdev/storagera/react';",
+  vue: "export { useStorageValue } from '@gerardofloresdev/storagera/vue';",
+  angular: "export { createStorageSignal, injectStorageSignal } from '@gerardofloresdev/storagera/angular';",
+  legacy: "export { default } from '@gerardofloresdev/storagera';"
 };
 
 // Bytes per separately bundled entry, excluding framework runtimes.
 const budgets = {
   'native/subpath': [205, 175],
   'native/browser': [205, 160],
-  'store/subpath': [250, 215],
-  'store/browser': [250, 215],
+  'store/subpath': [530, 455],
+  'store/browser': [530, 455],
   webStorage: [800, 690],
   memory: [735, 630],
   observable: [760, 650],
-  browser: [1010, 890],
+  browser: [1110, 980],
   react: [155, 130],
   vue: [220, 185],
   angular: [250, 220],

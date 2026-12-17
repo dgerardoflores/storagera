@@ -1,4 +1,4 @@
-import BrowserStorage, { createMemoryStorage, createStorageStore } from '@gerardofloresdev/dom-storage';
+import BrowserStorage, { createMemoryStorage, createStorageStore } from '@gerardofloresdev/storagera';
 const storage = new BrowserStorage(null);
 const store = createStorageStore(createMemoryStorage(), 'theme');
 store.set('dark');

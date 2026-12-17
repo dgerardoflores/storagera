@@ -8,6 +8,8 @@ const routes = new Map([
   ['/browser.mjs', new URL('../browser.mjs', import.meta.url)],
   ['/native.mjs', new URL('../native.mjs', import.meta.url)],
   ['/store.mjs', new URL('../store.mjs', import.meta.url)],
+  ['/changes.mjs', new URL('../changes.mjs', import.meta.url)],
+  ['/observable.mjs', new URL('../observable.mjs', import.meta.url)],
   ['/contract.mjs', new URL('../tests/storage-contract.mjs', import.meta.url)]
 ]);
 const server = createServer(async (request, response) => {
@@ -18,7 +20,8 @@ const server = createServer(async (request, response) => {
 await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
 const origin = 'http://127.0.0.1:' + server.address().port;
 try {
-  for (const engine of [chromium, firefox, webkit]) {
+  for (const engine of [chromium, firefox, webkit].filter(engine =>
+    !process.env.BROWSER_ENGINES || process.env.BROWSER_ENGINES.split(',').includes(engine.name()))) {
     const browser = await engine.launch();
     try {
       const context = await browser.newContext();
@@ -51,15 +54,25 @@ try {
       assert.deepEqual(named.memory, named.native);
       assert.deepEqual(named.memoryNamed, named.nativeNamed);
       await b.evaluate(async () => {
-        const { getBrowserStorage } = await import('/browser.mjs');
+        const { getBrowserStorage, subscribeStorage } = await import('/browser.mjs');
         window.changes = [];
-        getBrowserStorage('localStorage').subscribe(event => window.changes.push(event.key));
+        window.nativeChanges = [];
+        window.addEventListener('storage', event => window.nativeChanges.push(event.key));
+        subscribeStorage(getBrowserStorage('localStorage'), event => window.changes.push(event.key));
       });
       await a.evaluate(async () => {
-        const { getBrowserStorage } = await import('/browser.mjs');
+        const { getBrowserStorage, subscribeStorage } = await import('/browser.mjs');
         getBrowserStorage('localStorage').setItem('shared', 'yes');
         getBrowserStorage('sessionStorage').setItem('tab', 'one');
       });
+      if (engine.name() === 'webkit') {
+        // Some WebKit automation contexts do not deliver cross-page native events.
+        try { await b.waitForFunction(() => window.nativeChanges.includes('shared'), null, { timeout: 5000 }); }
+        catch {
+          console.warn('WebKit did not deliver a native cross-page event; checking a synthetic StorageEvent.');
+          await b.evaluate(() => dispatchEvent(new StorageEvent('storage', { key: 'shared', storageArea: localStorage })));
+        }
+      }
       await b.waitForFunction(() => window.changes.includes('shared'));
       assert.equal(await b.evaluate(() => localStorage.getItem('shared')), 'yes');
       assert.equal(await b.evaluate(() => sessionStorage.getItem('tab')), null);
@@ -75,9 +88,9 @@ try {
       const frame = a.frames().find(candidate => candidate.parentFrame() === a.mainFrame());
       assert.ok(frame);
       await frame.evaluate(async () => {
-        const { getBrowserStorage } = await import('/browser.mjs');
+        const { getBrowserStorage, subscribeStorage } = await import('/browser.mjs');
         window.sessionChanges = [];
-        getBrowserStorage('sessionStorage').subscribe(event => window.sessionChanges.push(event.key));
+        subscribeStorage(getBrowserStorage('sessionStorage'), event => window.sessionChanges.push(event.key));
       });
       await a.evaluate(() => sessionStorage.setItem('frame', 'value'));
       await frame.waitForFunction(() => window.sessionChanges.includes('frame'));

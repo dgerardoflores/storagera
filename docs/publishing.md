@@ -4,7 +4,7 @@ The workflow `publish.yml` runs on pushes to `main` after `NPM_PUBLISH_ENABLED` 
 
 El workflow publica desde `main` cuando se activa `NPM_PUBLISH_ENABLED`. Verifica las pruebas y omite versiones existentes. Actualiza la versión según SemVer.
 
-Configure npm Trusted Publishing for `@gerardofloresdev/dom-storage` with repository `dgerardoflores/dom-storage`, workflow `publish.yml` and environment `npm`. Allow direct publishing if using the included workflow. Protect the GitHub `npm` environment with required reviewers where available. Set the repository variable only after configuring trust. The publish job alone has OIDC permission. No long-lived npm token is required for subsequent releases.
+Configure npm Trusted Publishing for `@gerardofloresdev/storagera` with repository `dgerardoflores/storagera`, workflow `publish.yml` and environment `npm`. Allow direct publishing if using the included workflow. Protect the GitHub `npm` environment with required reviewers where available. Set the repository variable only after configuring trust. The publish job alone has OIDC permission. No long-lived npm token is required for subsequent releases.
 
 Configura Trusted Publishing en npm con el repositorio, workflow y entorno anteriores. Protege el entorno de GitHub y activa la variable después de configurar la confianza.
 
