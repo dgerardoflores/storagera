@@ -10,7 +10,7 @@ if (!repository || url?.toLowerCase() !== ('https://github.com/' + repository).t
   throw new Error('Release requires main and a matching public GitHub repository URL.');
 }
 if (process.argv.includes('--registry')) {
-  const result = spawnSync('npm', ['view', pkg.name + '@' + pkg.version, 'version', '--json'], { encoding: 'utf8' });
+  const result = spawnSync('pnpm', ['view', pkg.name + '@' + pkg.version, 'version', '--json'], { encoding: 'utf8' });
   if (result.error) throw result.error;
   let publish;
   if (result.status === 0) {
@@ -19,7 +19,7 @@ if (process.argv.includes('--registry')) {
   } else {
     let response;
     try { response = JSON.parse(result.stdout); } catch {}
-    if (response?.error?.code !== 'E404') throw new Error('Could not verify npm version: ' + result.stderr);
+    if (!['ERR_PNPM_PACKAGE_NOT_FOUND', 'ERR_PNPM_FETCH_404'].includes(response?.error?.code)) throw new Error('Could not verify npm version: ' + result.stderr);
     publish = true;
   }
   if (!process.env.GITHUB_OUTPUT) throw new Error('Missing GITHUB_OUTPUT.');

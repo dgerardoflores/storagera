@@ -2,7 +2,7 @@
   "author": "Gerardo Flores (https://github.com/dgerardoflores)",
   "name": "@gerardofloresdev/storagera",
   "description": "Web Storage helpers for Node.js and browsers with optional React, Vue and Angular adapters",
-  "version": "3.0.0",
+  "version": "3.0.1",
   "engines": {
     "node": ">=22.14.0"
   },
@@ -152,7 +152,8 @@
     "*.d.cts",
     "index.d.ts",
     "docs/compatibility.md",
-    "docs/publishing.md"
+    "docs/publishing.md",
+    "docs/usage.md"
   ],
   "sideEffects": false,
   "packageManager": "pnpm@12.29.0",
