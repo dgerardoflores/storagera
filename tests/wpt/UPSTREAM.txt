@@ -1,0 +1,3 @@
+https://github.com/web-platform-tests/wpt
+Commit: 04f51da234c5c4224cc5c785dab844131cb047c8
+License: BSD-3-Clause (see LICENSE.md)

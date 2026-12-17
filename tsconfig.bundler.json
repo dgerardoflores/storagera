@@ -1,0 +1,9 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "customConditions": ["browser"]
+  },
+  "include": ["types-tests/**/*.mts", "types-tests/browser.ts"]
+}

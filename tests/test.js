@@ -1,59 +1,22 @@
-(function () {
-  "use strict";
+// Legacy API regression test. Use a temporary directory so no project data is overwritten.
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const { mkdtemp, rm } = require('node:fs/promises');
+const { tmpdir } = require('node:os');
+const { join } = require('node:path');
+const Storage = require('../');
 
-  var assert = require('assert')
-    , fs = require('fs')
-    , Storage = require('../')
-    , dbPath = './db.json'
-    ;
-
-  function runTest(storage) {
-    // should not return prototype properties
-    assert.strictEqual(null, storage.getItem('key'));
-    
-    assert.strictEqual(0, Object.keys(storage).length);
-    assert.strictEqual(0, storage.length);
-
-    // can't make assuptions about key positioning
-    storage.setItem('a', 1);
-    assert.strictEqual(storage.key(0), 'a');
-
-    storage.setItem('b', '2');
-    assert.strictEqual(storage.getItem('a'), 1);
-    assert.strictEqual(storage.getItem('b'), '2');
-    assert.strictEqual(storage.length, 2);
-
-    assert.strictEqual(storage['c'], undefined);
-    assert.strictEqual(storage.getItem('c'), null);
-
-    storage.setItem('c');
-    assert.strictEqual(storage.getItem('c'), null);
-    assert.strictEqual(storage.length, 3);
-
-    storage.removeItem('c');
-    assert.strictEqual(storage.getItem('c'), null);
-    assert.strictEqual(storage.length, 2);
-
-    storage.clear();
-    assert.strictEqual(storage.getItem('a'), null);
-    assert.strictEqual(storage.getItem('b'), null);
-    assert.strictEqual(storage.length, 0);
-  }
-
-  function runAll() {
-    var localStorage = new Storage(dbPath, { strict: false, ws: '  ' })
-      , sessionStorage = new Storage(null, { strict: false })
-      ;
-
-    runTest(sessionStorage);
-    runTest(localStorage);
-
-    localStorage.setItem('a', 1);
-    setTimeout(function () {
-      assert.deepEqual({ a: 1 }, JSON.parse(fs.readFileSync(dbPath)));
-      console.log('All tests passed');
-    }, 100);
-  }
-
-  fs.unlink(dbPath, runAll);
-}());
+test('legacy JSON and strict modes', async () => {
+  const directory = await mkdtemp(join(tmpdir(), 'dom-storage-legacy-'));
+  try {
+    const path = join(directory, 'db.json');
+    const storage = new Storage(path);
+    storage.setItem('object', { value: 1 });
+    assert.deepEqual(storage.getItem('object'), { value: 1 });
+    await storage.flush();
+    assert.deepEqual(new Storage(path).getItem('object'), { value: 1 });
+    const strict = new Storage(null, { strict: true });
+    strict.setItem('number', 42);
+    assert.equal(strict.getItem('number'), '42');
+  } finally { await rm(directory, { recursive: true, force: true }); }
+});

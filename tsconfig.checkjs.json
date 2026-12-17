@@ -1,0 +1,25 @@
+{
+  "compilerOptions": {
+    "allowJs": true,
+    "checkJs": true,
+    "strict": true,
+    "noEmit": true,
+    "target": "ES2022",
+    "module": "NodeNext",
+    "moduleResolution": "NodeNext",
+    "lib": [
+      "ES2022",
+      "DOM"
+    ],
+    "skipLibCheck": true
+  },
+  "include": [
+    "browser.mjs",
+    "react.mjs",
+    "vue.mjs",
+    "angular.mjs",
+    "native.mjs",
+    "store.mjs",
+    "web-storage.mjs"
+  ]
+}
