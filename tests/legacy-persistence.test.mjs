@@ -19,7 +19,7 @@ async function waitForFile(path, expected) {
 }
 
 test('legacy clear persists an empty file', async () => {
-  const dir = await mkdtemp(join(tmpdir(), 'dom-storage-test-'));
+  const dir = await mkdtemp(join(tmpdir(), 'storagera-test-'));
   const path = join(dir, 'db.json');
   try {
     const storage = new Storage(path, { strict: true });

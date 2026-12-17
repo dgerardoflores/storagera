@@ -50,14 +50,7 @@ El JSON inválido provoca un error al abrir. Conserva una copia antes de reparar
 
 ## Migration / Migración
 
-To retain imports from `@gerardofloresdev/dom-storage`, install Storagera as an alias.
 
-Para conservar los imports de `@gerardofloresdev/dom-storage`, instala Storagera mediante un alias.
+Test the legacy behavior before switching, especially non-string values and direct property access. For encryption, see the `secured-storage` example in the README. Neither storage wrapper encrypts data by itself.
 
-~~~sh
-pnpm add @gerardofloresdev/dom-storage@npm:@gerardofloresdev/storagera
-~~~
-
-The original upstream package is maintained separately. Test the legacy behavior before switching, especially non-string values and direct property access. For encryption, see the `secured-storage` example in the README. Neither storage wrapper encrypts data by itself.
-
-El paquete original se mantiene por separado. Prueba los valores que no son texto y el acceso por propiedades antes de migrar. El README incluye un ejemplo con `secured-storage`. Estas utilidades no cifran datos por sí solas.
+Prueba los valores que no son texto y el acceso por propiedades antes de migrar. El README incluye un ejemplo con `secured-storage`. Estas utilidades no cifran datos por sí solas.

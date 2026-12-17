@@ -7,7 +7,7 @@ const { join } = require('node:path');
 const Storage = require('../');
 
 test('legacy JSON and strict modes', async () => {
-  const directory = await mkdtemp(join(tmpdir(), 'dom-storage-legacy-'));
+  const directory = await mkdtemp(join(tmpdir(), 'storagera-legacy-'));
   try {
     const path = join(directory, 'db.json');
     const storage = new Storage(path);

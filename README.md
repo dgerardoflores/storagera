@@ -14,12 +14,6 @@ Web Storage utilities for JavaScript and TypeScript. Use browser `localStorage` 
 npm install @gerardofloresdev/storagera
 ```
 
-For projects importing the previous scoped package, an npm alias can preserve the import path after you review the API changes:
-
-```sh
-npm install @gerardofloresdev/dom-storage@npm:@gerardofloresdev/storagera
-```
-
 ### Browser
 
 ```js
@@ -156,12 +150,6 @@ Utilidades de Web Storage para JavaScript y TypeScript. Permiten usar `localStor
 npm install @gerardofloresdev/storagera
 ```
 
-Si tu proyecto importa el paquete anterior, puedes conservar la ruta con un alias después de revisar los cambios de API:
-
-```sh
-npm install @gerardofloresdev/dom-storage@npm:@gerardofloresdev/storagera
-```
-
 ### Navegador
 
 ```js
@@ -290,4 +278,4 @@ pnpm run test:wpt
 
 [Web Storage standard](https://html.spec.whatwg.org/multipage/webstorage.html) · [License](./LICENSE)
 
-The original implementation is copyright AJ ONeal, under MIT or Apache-2.0. / La implementación original pertenece a AJ ONeal bajo MIT o Apache-2.0. [Original project](https://git.coolaj86.com/coolaj86/dom-storage.js)
+The original implementation is copyright AJ ONeal, under MIT or Apache-2.0. / La implementación original pertenece a AJ ONeal bajo MIT o Apache-2.0.
