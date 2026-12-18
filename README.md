@@ -6,13 +6,13 @@ Utilidades de Web Storage para navegadores y almacenamiento en archivos para Nod
 
 [npm](https://www.npmjs.com/package/@gerardofloresdev/storagera) · [GitHub](https://github.com/dgerardoflores/storagera)
 
-## Install / Instalación
+## Installation / Instalación
 
 ```sh
 pnpm add @gerardofloresdev/storagera
 ```
 
-## Quick start / Inicio rápido
+## Quick Start / Inicio rápido
 
 Run in the browser / En el navegador
 
