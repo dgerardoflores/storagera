@@ -29,6 +29,8 @@ jobs:
       - run: pnpm run check:js
       - run: pnpm run test:types
       - run: pnpm run test:integration
+      - run: pnpm run test:examples
+      - run: pnpm run test:docs
       - run: pnpm audit --audit-level high
 
   browsers:

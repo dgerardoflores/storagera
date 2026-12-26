@@ -51,6 +51,6 @@ El JSON inválido provoca un error al abrir. Conserva una copia antes de reparar
 ## Migration / Migración
 
 
-Test the legacy behavior before switching, especially non-string values and direct property access. For encryption, see the `secured-storage` example in the README. Neither storage wrapper encrypts data by itself.
+Test the legacy behavior before switching, especially non-string values and direct property access. For encryption, see the [`secured-storage` example](./usage.md#encrypted-storage-with-secured-storage). Neither storage wrapper encrypts data by itself.
 
-Prueba los valores que no son texto y el acceso por propiedades antes de migrar. El README incluye un ejemplo con `secured-storage`. Estas utilidades no cifran datos por sí solas.
+Prueba los valores que no son texto y el acceso por propiedades antes de migrar. La [guía de uso](./usage.md#encrypted-storage-with-secured-storage) incluye un ejemplo con `secured-storage`. Estas utilidades no cifran datos por sí solas.
