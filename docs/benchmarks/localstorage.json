@@ -1,0 +1,397 @@
+{
+  "date": "2026-12-26T19:58:31.546Z",
+  "node": "v25.9.0",
+  "chromium": "160.0.8195.19",
+  "os": "darwin/x64",
+  "cpu": "Intel(R) Core(TM) i5-1038NG7 CPU @ 2.00GHz",
+  "warmups": 2,
+  "samples": 7,
+  "valueBytes": 32,
+  "note": "Real localStorage; precreated keys and stores; no subscribers. CDP SystemInfo reports CPU time across Chromium processes; threadTicks reports renderer task time.",
+  "results": [
+    {
+      "keys": 100,
+      "mode": "native",
+      "write": {
+        "wallMs": {
+          "median": 0.8,
+          "p95": 0.9
+        },
+        "browserCpuMs": {
+          "median": 17.093,
+          "p95": 18.347
+        },
+        "taskThreadMs": {
+          "median": 3.913,
+          "p95": 4.279
+        }
+      },
+      "read": {
+        "wallMs": {
+          "median": 0.1,
+          "p95": 0.1
+        },
+        "browserCpuMs": {
+          "median": 4.011,
+          "p95": 4.388
+        },
+        "taskThreadMs": {
+          "median": 0.706,
+          "p95": 0.777
+        }
+      }
+    },
+    {
+      "keys": 100,
+      "mode": "observable",
+      "write": {
+        "wallMs": {
+          "median": 0.9,
+          "p95": 1.2
+        },
+        "browserCpuMs": {
+          "median": 14.284,
+          "p95": 19.827
+        },
+        "taskThreadMs": {
+          "median": 3.569,
+          "p95": 4.652
+        }
+      },
+      "read": {
+        "wallMs": {
+          "median": 0,
+          "p95": 0.2
+        },
+        "browserCpuMs": {
+          "median": 4.019,
+          "p95": 4.61
+        },
+        "taskThreadMs": {
+          "median": 0.66,
+          "p95": 0.748
+        }
+      }
+    },
+    {
+      "keys": 100,
+      "mode": "store",
+      "write": {
+        "wallMs": {
+          "median": 1,
+          "p95": 1.1
+        },
+        "browserCpuMs": {
+          "median": 17.118,
+          "p95": 20.927
+        },
+        "taskThreadMs": {
+          "median": 3.921,
+          "p95": 4.749
+        }
+      },
+      "read": {
+        "wallMs": {
+          "median": 0.1,
+          "p95": 0.2
+        },
+        "browserCpuMs": {
+          "median": 3.92,
+          "p95": 6.471
+        },
+        "taskThreadMs": {
+          "median": 0.638,
+          "p95": 0.908
+        }
+      }
+    },
+    {
+      "keys": 1000,
+      "mode": "native",
+      "write": {
+        "wallMs": {
+          "median": 7.6,
+          "p95": 17.8
+        },
+        "browserCpuMs": {
+          "median": 125.989,
+          "p95": 146.315
+        },
+        "taskThreadMs": {
+          "median": 31.981,
+          "p95": 36.41
+        }
+      },
+      "read": {
+        "wallMs": {
+          "median": 0.3,
+          "p95": 0.4
+        },
+        "browserCpuMs": {
+          "median": 3.87,
+          "p95": 5.219
+        },
+        "taskThreadMs": {
+          "median": 0.874,
+          "p95": 1.173
+        }
+      }
+    },
+    {
+      "keys": 1000,
+      "mode": "observable",
+      "write": {
+        "wallMs": {
+          "median": 7.7,
+          "p95": 10.1
+        },
+        "browserCpuMs": {
+          "median": 120.502,
+          "p95": 148.148
+        },
+        "taskThreadMs": {
+          "median": 30.446,
+          "p95": 38.713
+        }
+      },
+      "read": {
+        "wallMs": {
+          "median": 0.2,
+          "p95": 0.3
+        },
+        "browserCpuMs": {
+          "median": 3.864,
+          "p95": 4.271
+        },
+        "taskThreadMs": {
+          "median": 0.844,
+          "p95": 0.931
+        }
+      }
+    },
+    {
+      "keys": 1000,
+      "mode": "store",
+      "write": {
+        "wallMs": {
+          "median": 8.2,
+          "p95": 10
+        },
+        "browserCpuMs": {
+          "median": 123.194,
+          "p95": 137.233
+        },
+        "taskThreadMs": {
+          "median": 32.101,
+          "p95": 35.265
+        }
+      },
+      "read": {
+        "wallMs": {
+          "median": 0.4,
+          "p95": 0.5
+        },
+        "browserCpuMs": {
+          "median": 4.085,
+          "p95": 4.569
+        },
+        "taskThreadMs": {
+          "median": 0.998,
+          "p95": 1.025
+        }
+      }
+    },
+    {
+      "keys": 10000,
+      "mode": "native",
+      "write": {
+        "wallMs": {
+          "median": 395.4,
+          "p95": 807.1
+        },
+        "browserCpuMs": {
+          "median": 1174.842,
+          "p95": 1575.15
+        },
+        "taskThreadMs": {
+          "median": 331.441,
+          "p95": 433.375
+        }
+      },
+      "read": {
+        "wallMs": {
+          "median": 2.9,
+          "p95": 8.8
+        },
+        "browserCpuMs": {
+          "median": 9.919,
+          "p95": 15.592
+        },
+        "taskThreadMs": {
+          "median": 3.513,
+          "p95": 4.902
+        }
+      }
+    },
+    {
+      "keys": 10000,
+      "mode": "observable",
+      "write": {
+        "wallMs": {
+          "median": 366.9,
+          "p95": 723.9
+        },
+        "browserCpuMs": {
+          "median": 1422.842,
+          "p95": 1716.199
+        },
+        "taskThreadMs": {
+          "median": 386.818,
+          "p95": 466.583
+        }
+      },
+      "read": {
+        "wallMs": {
+          "median": 3.4,
+          "p95": 9.3
+        },
+        "browserCpuMs": {
+          "median": 9.306,
+          "p95": 28.594
+        },
+        "taskThreadMs": {
+          "median": 4.076,
+          "p95": 5.628
+        }
+      }
+    },
+    {
+      "keys": 10000,
+      "mode": "store",
+      "write": {
+        "wallMs": {
+          "median": 364.8,
+          "p95": 686.1
+        },
+        "browserCpuMs": {
+          "median": 1136.353,
+          "p95": 1720.738
+        },
+        "taskThreadMs": {
+          "median": 322.295,
+          "p95": 471.286
+        }
+      },
+      "read": {
+        "wallMs": {
+          "median": 3.5,
+          "p95": 8.3
+        },
+        "browserCpuMs": {
+          "median": 11.177,
+          "p95": 16.917
+        },
+        "taskThreadMs": {
+          "median": 3.935,
+          "p95": 5.377
+        }
+      }
+    },
+    {
+      "keys": 20000,
+      "mode": "native",
+      "write": {
+        "wallMs": {
+          "median": 946.5,
+          "p95": 1323.5
+        },
+        "browserCpuMs": {
+          "median": 2939.178,
+          "p95": 3310.731
+        },
+        "taskThreadMs": {
+          "median": 734,
+          "p95": 841.756
+        }
+      },
+      "read": {
+        "wallMs": {
+          "median": 9.6,
+          "p95": 14
+        },
+        "browserCpuMs": {
+          "median": 14.18,
+          "p95": 25.044
+        },
+        "taskThreadMs": {
+          "median": 7.648,
+          "p95": 8.623
+        }
+      }
+    },
+    {
+      "keys": 20000,
+      "mode": "observable",
+      "write": {
+        "wallMs": {
+          "median": 1203.1,
+          "p95": 1294.9
+        },
+        "browserCpuMs": {
+          "median": 3086.653,
+          "p95": 3360.829
+        },
+        "taskThreadMs": {
+          "median": 847.322,
+          "p95": 903.216
+        }
+      },
+      "read": {
+        "wallMs": {
+          "median": 10.6,
+          "p95": 82.1
+        },
+        "browserCpuMs": {
+          "median": 16.238,
+          "p95": 28.468
+        },
+        "taskThreadMs": {
+          "median": 7.374,
+          "p95": 10.212
+        }
+      }
+    },
+    {
+      "keys": 20000,
+      "mode": "store",
+      "write": {
+        "wallMs": {
+          "median": 859,
+          "p95": 1165.2
+        },
+        "browserCpuMs": {
+          "median": 2743.173,
+          "p95": 3140.816
+        },
+        "taskThreadMs": {
+          "median": 776.822,
+          "p95": 878.88
+        }
+      },
+      "read": {
+        "wallMs": {
+          "median": 7.6,
+          "p95": 17.4
+        },
+        "browserCpuMs": {
+          "median": 15.775,
+          "p95": 25.795
+        },
+        "taskThreadMs": {
+          "median": 8.067,
+          "p95": 9.085
+        }
+      }
+    }
+  ]
+}
