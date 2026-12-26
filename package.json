@@ -1,7 +1,7 @@
 {
   "author": "Gerardo Flores (https://github.com/dgerardoflores)",
   "name": "@gerardofloresdev/storagera",
-  "description": "Web Storage helpers for Node.js and browsers with optional React, Vue and Angular adapters",
+  "description": "Browser Web Storage utilities and file-backed storage for Node.js, with optional React, Vue and Angular adapters",
   "version": "3.0.1",
   "engines": {
     "node": ">=22.14.0"
@@ -142,9 +142,13 @@
     "size:check": "node scripts/measure-size.mjs --check",
     "size:chunks": "node scripts/measure-chunks.mjs",
     "test:integration": "node --test tests/secured-storage.test.mjs",
-    "test:wpt": "node scripts/test-wpt.mjs"
+    "test:wpt": "node scripts/test-wpt.mjs",
+    "test:examples": "node --test tests/examples.test.mjs",
+    "test:docs": "node --test tests/readme.test.mjs",
+    "benchmark:localstorage": "node scripts/benchmark-localstorage.mjs"
   },
   "files": [
+    "README.es.md",
     "lib/",
     "cjs/",
     "*.mjs",
