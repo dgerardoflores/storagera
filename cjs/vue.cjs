@@ -17,15 +17,15 @@ var __copyProps = (to, from, except, desc) => {
 var __toCommonJS = (mod) => __copyProps(__defProp({}, "__esModule", { value: true }), mod);
 var stdin_exports = {};
 __export(stdin_exports, {
-  useStorageValue: () => useStorageValue
+  useReactiveValue: () => useReactiveValue
 });
 module.exports = __toCommonJS(stdin_exports);
 var import_vue = require("vue");
-function useStorageValue(store) {
+function useReactiveValue(store) {
   const value = (0, import_vue.shallowRef)(store.getSnapshot());
-  const unsubscribe = store.subscribe(() => {
+  const dispose = store.subscribe(() => {
     value.value = store.getSnapshot();
   });
-  if ((0, import_vue.getCurrentScope)()) (0, import_vue.onScopeDispose)(unsubscribe);
-  return { value: (0, import_vue.readonly)(value), set: store.set, remove: store.remove, dispose: unsubscribe };
+  if ((0, import_vue.getCurrentScope)()) (0, import_vue.onScopeDispose)(dispose);
+  return { value: (0, import_vue.readonly)(value), set: store.set, reset: store.reset, dispose };
 }

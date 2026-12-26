@@ -1,56 +1,25 @@
 {
-  "author": "Gerardo Flores (https://github.com/dgerardoflores)",
   "name": "@gerardofloresdev/storagera",
-  "description": "Browser Web Storage utilities and file-backed storage for Node.js, with optional React, Vue and Angular adapters",
-  "version": "3.0.2",
+  "version": "4.0.0",
+  "description": "Framework-independent reactive state with subscriptions and React, Vue and Angular adapters.",
+  "author": "Gerardo Flores (https://github.com/dgerardoflores)",
+  "license": "(MIT or Apache-2.0)",
+  "type": "module",
   "engines": {
     "node": ">=22.14.0"
   },
-  "main": "lib/index.js",
-  "license": "(MIT or Apache-2.0)",
-  "devDependencies": {
-    "@angular/compiler": "20.3.36",
-    "@angular/core": "20.3.36",
-    "@types/react": "18.3.12",
-    "esbuild": "0.25.12",
-    "playwright": "1.66.0",
-    "react": "18.3.1",
-    "react-dom": "18.3.1",
-    "react-test-renderer": "18.3.1",
-    "rxjs": "7.8.2",
-    "secured-storage": "2.2.1",
-    "typescript": "5.4.5",
-    "vue": "3.5.47",
-    "zone.js": "0.15.1"
-  },
-  "browser": "./browser.mjs",
-  "types": "./index.d.ts",
+  "main": "./cjs/reactive.cjs",
+  "types": "./reactive.d.mts",
   "exports": {
     ".": {
-      "browser": {
-        "import": {
-          "types": "./browser.d.mts",
-          "default": "./browser.mjs"
-        },
-        "require": {
-          "types": "./browser.d.cts",
-          "default": "./cjs/browser.cjs"
-        },
-        "default": "./browser.mjs"
-      },
-      "types": "./index.d.ts",
-      "default": "./lib/index.js"
-    },
-    "./browser": {
       "import": {
-        "types": "./browser.d.mts",
-        "default": "./browser.mjs"
+        "types": "./reactive.d.mts",
+        "default": "./reactive.mjs"
       },
       "require": {
-        "types": "./browser.d.cts",
-        "default": "./cjs/browser.cjs"
-      },
-      "default": "./browser.mjs"
+        "types": "./reactive.d.cts",
+        "default": "./cjs/reactive.cjs"
+      }
     },
     "./react": {
       "import": {
@@ -60,8 +29,7 @@
       "require": {
         "types": "./react.d.cts",
         "default": "./cjs/react.cjs"
-      },
-      "default": "./react.mjs"
+      }
     },
     "./vue": {
       "import": {
@@ -71,48 +39,12 @@
       "require": {
         "types": "./vue.d.cts",
         "default": "./cjs/vue.cjs"
-      },
-      "default": "./vue.mjs"
+      }
     },
     "./angular": {
       "types": "./angular.d.mts",
       "import": "./angular.mjs",
       "default": "./angular.mjs"
-    },
-    "./lib/index.js": "./lib/index.js",
-    "./package.json": "./package.json",
-    "./native": {
-      "import": {
-        "types": "./native.d.mts",
-        "default": "./native.mjs"
-      },
-      "require": {
-        "types": "./native.d.cts",
-        "default": "./cjs/native.cjs"
-      },
-      "default": "./native.mjs"
-    },
-    "./store": {
-      "import": {
-        "types": "./store.d.mts",
-        "default": "./store.mjs"
-      },
-      "require": {
-        "types": "./store.d.cts",
-        "default": "./cjs/store.cjs"
-      },
-      "default": "./store.mjs"
-    },
-    "./web-storage": {
-      "import": {
-        "types": "./web-storage.d.mts",
-        "default": "./web-storage.mjs"
-      },
-      "require": {
-        "types": "./web-storage.d.cts",
-        "default": "./cjs/web-storage.cjs"
-      },
-      "default": "./web-storage.mjs"
     }
   },
   "peerDependencies": {
@@ -131,48 +63,36 @@
       "optional": true
     }
   },
+  "devDependencies": {
+    "@angular/compiler": "20.3.36",
+    "@angular/core": "20.3.36",
+    "@types/react": "18.3.12",
+    "esbuild": "0.25.12",
+    "react": "18.3.1",
+    "react-dom": "18.3.1",
+    "react-test-renderer": "18.3.1",
+    "rxjs": "7.8.2",
+    "typescript": "5.4.5",
+    "vue": "3.5.47",
+    "zone.js": "0.15.1"
+  },
   "scripts": {
-    "test": "pnpm run check:build && node --test tests/test.js tests/browser.test.mjs tests/frameworks.test.mjs tests/bundle.test.mjs tests/cjs.test.mjs tests/conformance.test.mjs tests/legacy-persistence.test.mjs tests/subpaths.test.mjs tests/web-storage.test.mjs tests/node-safety.test.mjs && pnpm run size:check",
-    "test:types": "tsc -p tsconfig.json && tsc -p tsconfig.bundler.json",
     "build": "node scripts/build-cjs.mjs",
-    "check:build": "node scripts/build-cjs.mjs --check",
-    "check:js": "tsc -p tsconfig.checkjs.json && tsc -p tsconfig.js-consumer.json",
-    "test:browser": "node scripts/test-web-storage.mjs",
-    "size": "node scripts/measure-size.mjs",
-    "size:check": "node scripts/measure-size.mjs --check",
-    "size:chunks": "node scripts/measure-chunks.mjs",
-    "test:integration": "node --test tests/secured-storage.test.mjs",
-    "test:wpt": "node scripts/test-wpt.mjs",
-    "test:examples": "node --test tests/examples.test.mjs",
-    "test:docs": "node --test tests/readme.test.mjs",
-    "benchmark:localstorage": "node scripts/benchmark-localstorage.mjs"
+    "test": "node scripts/build-cjs.mjs --check && node --test tests/*.test.mjs",
+    "test:types": "tsc -p tsconfig.json"
   },
   "files": [
-    "README.es.md",
-    "lib/",
-    "cjs/",
     "*.mjs",
     "*.d.mts",
     "*.d.cts",
-    "index.d.ts",
-    "docs/compatibility.md",
-    "docs/publishing.md",
-    "docs/usage.md"
+    "cjs/",
+    "README.es.md",
+    "LICENSE"
   ],
-  "sideEffects": false,
   "packageManager": "pnpm@12.29.0",
   "publishConfig": {
     "access": "public"
   },
-  "keywords": [
-    "web-storage",
-    "localstorage",
-    "sessionstorage",
-    "typescript",
-    "react",
-    "vue",
-    "angular"
-  ],
   "repository": {
     "type": "git",
     "url": "git+https://github.com/dgerardoflores/storagera.git"
@@ -180,5 +100,15 @@
   "bugs": {
     "url": "https://github.com/dgerardoflores/storagera/issues"
   },
-  "homepage": "https://github.com/dgerardoflores/storagera#readme"
+  "homepage": "https://github.com/dgerardoflores/storagera#readme",
+  "keywords": [
+    "reactive",
+    "state",
+    "signals",
+    "subscriptions",
+    "typescript",
+    "react",
+    "vue",
+    "angular"
+  ]
 }
