@@ -1,4 +1,0 @@
-{
-  "extends": "./tsconfig.checkjs.json",
-  "include": ["types-tests/consumer.mjs"]
-}

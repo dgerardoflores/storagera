@@ -17,13 +17,33 @@ var __copyProps = (to, from, except, desc) => {
 var __toCommonJS = (mod) => __copyProps(__defProp({}, "__esModule", { value: true }), mod);
 var stdin_exports = {};
 __export(stdin_exports, {
-  getNativeBrowserStorage: () => getNativeBrowserStorage
+  createReactiveStore: () => createReactiveStore
 });
 module.exports = __toCommonJS(stdin_exports);
-function getNativeBrowserStorage(kind = "localStorage") {
-  if (kind !== "localStorage" && kind !== "sessionStorage") {
-    throw new TypeError("Expected localStorage or sessionStorage.");
+function createReactiveStore(initialValue) {
+  const initial = arguments.length ? initialValue : null;
+  let value = initial;
+  const listeners = /* @__PURE__ */ new Set();
+  function set(next) {
+    if (Object.is(value, next)) return;
+    value = next;
+    for (const listener of [...listeners]) listener();
   }
-  if (!globalThis.window) throw new Error("Browser storage is unavailable during SSR.");
-  return globalThis.window[kind];
+  return {
+    getSnapshot: () => value,
+    getServerSnapshot: () => initial,
+    subscribe(listener) {
+      if (typeof listener !== "function") throw new TypeError("A listener is required.");
+      const subscription = () => listener();
+      listeners.add(subscription);
+      return () => listeners.delete(subscription);
+    },
+    set,
+    update(updater) {
+      set(updater(value));
+    },
+    reset() {
+      set(initial);
+    }
+  };
 }

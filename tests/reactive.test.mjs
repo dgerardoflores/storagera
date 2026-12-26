@@ -1,0 +1,40 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { createRequire } from 'node:module';
+import { createReactiveStore } from '@gerardofloresdev/storagera';
+test('values, updates, reset and unsubscribe', () => {
+  const store = createReactiveStore({ count: 0 });
+  const initial = store.getSnapshot();
+  const seen = [];
+  const stop = store.subscribe(() => seen.push(store.getSnapshot().count));
+  store.set(initial);
+  store.update(value => ({ count: value.count + 1 }));
+  store.reset();
+  stop(); stop();
+  store.set({ count: 2 });
+  assert.deepEqual(seen, [1, 0]);
+  assert.equal(store.getServerSnapshot(), initial);
+});
+test('independent stores and CommonJS', () => {
+  const require = createRequire(import.meta.url);
+  const cjs = require('@gerardofloresdev/storagera');
+  const a = cjs.createReactiveStore(), b = createReactiveStore(0);
+  a.set(3);
+  assert.equal(a.getSnapshot(), 3);
+  assert.equal(b.getSnapshot(), 0);
+  assert.throws(() => b.subscribe(null), TypeError);
+});
+test('duplicate listeners have independent subscriptions and undefined is preserved', () => {
+  const store = createReactiveStore(undefined);
+  assert.equal(store.getSnapshot(), undefined);
+  let calls = 0;
+  const listener = () => calls++;
+  const first = store.subscribe(listener), second = store.subscribe(listener);
+  first();
+  store.set('value');
+  assert.equal(calls, 1);
+  second();
+  store.reset();
+  assert.equal(store.getSnapshot(), undefined);
+  assert.equal(calls, 1);
+});

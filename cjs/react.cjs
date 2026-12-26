@@ -17,11 +17,11 @@ var __copyProps = (to, from, except, desc) => {
 var __toCommonJS = (mod) => __copyProps(__defProp({}, "__esModule", { value: true }), mod);
 var stdin_exports = {};
 __export(stdin_exports, {
-  useStorageValue: () => useStorageValue
+  useReactiveValue: () => useReactiveValue
 });
 module.exports = __toCommonJS(stdin_exports);
 var import_react = require("react");
-function useStorageValue(store) {
+function useReactiveValue(store) {
   const value = (0, import_react.useSyncExternalStore)(store.subscribe, store.getSnapshot, store.getServerSnapshot);
-  return [value, store.set, store.remove];
+  return [value, store.set, store.reset];
 }

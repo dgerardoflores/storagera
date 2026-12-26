@@ -1,4 +1,2 @@
-import type { StorageStore } from './browser.mjs';
-export declare function useStorageValue(store: StorageStore): readonly [
-  string | null, (value: string) => void, () => void
-];
+import type { ReactiveStore } from './reactive.mjs';
+export declare function useReactiveValue<T>(store: ReactiveStore<T>): readonly [T, (value: T) => void, () => void];
