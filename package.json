@@ -2,7 +2,7 @@
   "author": "Gerardo Flores (https://github.com/dgerardoflores)",
   "name": "@gerardofloresdev/storagera",
   "description": "Browser Web Storage utilities and file-backed storage for Node.js, with optional React, Vue and Angular adapters",
-  "version": "3.0.1",
+  "version": "3.0.2",
   "engines": {
     "node": ">=22.14.0"
   },
